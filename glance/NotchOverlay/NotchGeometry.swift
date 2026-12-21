@@ -102,23 +102,23 @@ struct NotchGeometry {
 
     /// While the camera is on, macOS grows its own island to about this size (a camera glyph and a green dot for a
     /// couple of seconds, then just the dot), with a faint grey rim, drawn above every window, this one included.
-    /// Nothing Glance draws underneath it shows, so open panels are centred on it with an even black ring around it,
-    /// and keep their content outside it. Measured from footage: ~148×38pt, ~4pt from the top edge, its centre ~5.5pt
-    /// right of the cutout's.
-    static let systemCameraIslandSize = CGSize(width: 148, height: 38)
+    /// Nothing Glance draws underneath it shows, so open panels are centred on it and keep their content outside it.
+    /// Measured from footage (outside of its rim): ~146×37pt, its top ~4.3pt below the screen's top edge, its centre
+    /// ~5.5pt right of the cutout's.
+    static let systemCameraIslandSize = CGSize(width: 146, height: 38)
     static let systemCameraIslandTopInset: CGFloat = 4
     static let systemCameraIslandCenterOffsetX: CGFloat = 5.5
-    /// Black left showing above and below macOS's camera island by an open panel.
-    static let islandOpenRing: CGFloat = 2
-    /// Screen top edge → an open panel's top edge on an island.
-    static let islandOpenTopOffset: CGFloat = systemCameraIslandTopInset - islandOpenRing
+    /// Screen top edge → an open panel's top edge on an island: level with the top of macOS's camera island, so no
+    /// black shows above its rim and the rim doesn't poke out above the panel either. A few tenths of a point above the
+    /// measured rim, so that if it's off, it's a hairline of black rather than the light rim sitting outside.
+    static let islandOpenTopOffset: CGFloat = systemCameraIslandTopInset
 
     /// Minimal style on an island: [ lock ][ macOS's camera island ][ video ], so neither sits under the camera glyphs.
-    /// 148pt for macOS's island, plus on each side a 6pt gap, the 34pt video slot, and 8pt to the capsule's end.
-    /// Height: macOS's island plus `islandOpenRing` above and below.
-    static let islandMinimalOpenSize = CGSize(width: 244, height: 42)
+    /// As tall as macOS's island, so the two share their top and bottom edges and read as one island that grew
+    /// sideways. Width: macOS's island, plus on each side a ~7pt gap, the 34pt video slot, and 8pt to the capsule's end.
+    static let islandMinimalOpenSize = CGSize(width: 244, height: 38)
     /// The Places notice on an island: the camera is off, so only the cutout sits between its two icons.
-    static let islandPlacesNoticeOpenSize = CGSize(width: 160, height: 42)
+    static let islandPlacesNoticeOpenSize = CGSize(width: 160, height: 38)
 
     /// Original style on an island: the pill's square card, widened to enclose macOS's camera island.
     static let islandOpenSize = CGSize(width: 200, height: 200)

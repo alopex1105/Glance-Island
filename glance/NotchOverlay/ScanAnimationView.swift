@@ -52,9 +52,13 @@ struct ScanAnimationView: NSViewRepresentable {
     /// Applied in Core Animation since SwiftUI's own 3D/blur effects don't reach into
     /// an NSView-backed video. Animate it through `DepthScanAnimationView`.
     var depthProgress: CGFloat = 0
+    /// Plays the 88px copies of the media instead of the 432px originals. For the minimal layout's ~22pt slot: a video
+    /// layer shrinks its frames without smoothing, so the originals turned into jagged, sparkling lines at that size.
+    /// Fixed when the view is made.
+    var usesCompactAssets = false
 
     func makeNSView(context: Context) -> ScanAnimationHostView {
-        let view = ScanAnimationHostView()
+        let view = ScanAnimationHostView(usesCompactAssets: usesCompactAssets)
         view.apply(media: media)
         view.applyDepth(progress: depthProgress)
         return view
@@ -108,9 +112,12 @@ final class ScanAnimationHostView: NSView {
     /// pixel rounding made the video hop ~1px when it was removed at the end of the swing.
     private let depthShadeLayer = CAGradientLayer()
     private var depthProgress: CGFloat = 0
+    /// See `ScanAnimationView.usesCompactAssets`.
+    private let usesCompactAssets: Bool
 
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
+    init(usesCompactAssets: Bool = false) {
+        self.usesCompactAssets = usesCompactAssets
+        super.init(frame: .zero)
         wantsLayer = true
         layer = CALayer()
         // Needed for the CIFilter blur on `contentLayer`.
@@ -119,7 +126,9 @@ final class ScanAnimationHostView: NSView {
         layer?.addSublayer(contentLayer)
 
         stillImageLayer.contentsGravity = .resizeAspect
-        if let still = Self.loadStillFromBundle() {
+        // Mipmapped, so a still drawn much smaller than its pixels is smoothed rather than point-sampled.
+        stillImageLayer.minificationFilter = .trilinear
+        if let still = Self.loadStillFromBundle(compact: usesCompactAssets) {
             stillImageLayer.contents = still
         }
         contentLayer.addSublayer(stillImageLayer)
@@ -286,8 +295,11 @@ final class ScanAnimationHostView: NSView {
         videos[media]?.layer.removeFromSuperlayer()
         videos[media] = nil
 
-        guard let resource = media.videoResourceName,
-              let url = Bundle.main.url(forResource: resource, withExtension: "mp4") else {
+        guard let baseName = media.videoResourceName,
+              let url = Bundle.main.url(
+                forResource: usesCompactAssets ? baseName + Self.compactSuffix : baseName,
+                withExtension: "mp4"
+              ) else {
             assertionFailure("\(media) video missing from bundle — check glance/Resources/")
             return nil
         }
@@ -298,10 +310,14 @@ final class ScanAnimationHostView: NSView {
         return video
     }
 
+    /// Appended to a media file's name for its 88px copy (see `ScanAnimationView.usesCompactAssets`).
+    private static let compactSuffix = "-compact"
+
     /// The asset lives in Resources/ rather than an asset catalog, so
     /// `NSImage(named:)` won't find it — load by URL instead.
-    private static func loadStillFromBundle() -> NSImage? {
-        guard let url = Bundle.main.url(forResource: "unlockstatic", withExtension: "png") else { return nil }
+    private static func loadStillFromBundle(compact: Bool) -> NSImage? {
+        let name = compact ? "unlockstatic" + compactSuffix : "unlockstatic"
+        guard let url = Bundle.main.url(forResource: name, withExtension: "png") else { return nil }
         return NSImage(contentsOf: url)
     }
 }
