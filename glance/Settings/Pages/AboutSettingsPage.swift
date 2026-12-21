@@ -54,7 +54,7 @@ struct AboutSettingsPage: View {
                 .contentShape(Rectangle())
                 .onTapGesture(perform: handleIconTap)
 
-            Text("Glance")
+            Text("Glance Island")
                 .font(.system(size: 22, weight: .semibold))
                 .foregroundStyle(SettingsMetrics.textPrimary)
 
@@ -88,7 +88,7 @@ struct AboutSettingsPage: View {
                 title: "Send Feedback",
                 buttonTitle: "Send"
             ) {
-                if let url = URL(string: "https://tryglance.app/feedback") {
+                if let url = URL(string: "https://github.com/\(UpdaterController.repository)/issues") {
                     NSWorkspace.shared.open(url)
                 }
             }
@@ -108,6 +108,8 @@ struct AboutSettingsPage: View {
     }
 
     private static let credits: [Credit] = [
+        Credit(name: "Glance", note: "The original app by Jonathan Zhou, which this is built on.", icon: "appicon",
+               url: URL(string: "https://github.com/jonnyoo/glance")!),
         Credit(name: "The Boring Notch", note: "For the notch window physics.", icon: "CreditBoringNotch",
                url: URL(string: "https://github.com/TheBoredTeam/boring.notch")!),
         Credit(name: "InsightFace", note: "The ArcFace model doing the recognition.", icon: "CreditInsightFace",
@@ -211,7 +213,7 @@ private struct ClearAllDataPopup: View {
                     .foregroundStyle(SettingsMetrics.textPrimary)
                 // Broken by hand so the lines split evenly rather than
                 // leaving "all Glance data?" to wrap wherever it falls.
-                Text("Are you sure you want\nto clear all Glance data?")
+                Text("Are you sure you want\nto clear all Glance Island data?")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(SettingsMetrics.textPrimary)
                     .multilineTextAlignment(.center)

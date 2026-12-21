@@ -29,7 +29,7 @@ enum SecureCredentialError: LocalizedError {
         case .decryptionFailed:
             return "Decryption failed. The stored credential may be corrupted."
         case .sessionKeyUnavailable:
-            return "Glance's data was encrypted on another Mac (ex. before a migration or Time Machine restore) and can't be read here. Clear all data on the About page to set Glance up again."
+            return "Glance Island's data was encrypted on another Mac (ex. before a migration or Time Machine restore) and can't be read here. Clear all data on the About page to set Glance Island up again."
         }
     }
 }

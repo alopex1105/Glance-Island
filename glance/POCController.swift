@@ -47,7 +47,7 @@ final class POCController {
         sessionError = nil
         do {
             try await Task.detached(priority: .userInitiated) {
-                try await SecureCredentialManager.unlockSession(reason: "Authenticate to set up or use Glance")
+                try await SecureCredentialManager.unlockSession(reason: "Authenticate to set up or use Glance Island")
             }.value
             isSessionUnlocked = true
         } catch {

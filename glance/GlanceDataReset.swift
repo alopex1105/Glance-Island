@@ -18,7 +18,7 @@ enum GlanceDataReset {
         // over whatever is left.
         try? SecureCredentialManager.deletePassword()
 
-        // The whole defaults domain, not just `GlanceSettings`' keys — onboarding progress and Sparkle's own preferences
+        // The whole defaults domain, not just `GlanceSettings`' keys — onboarding progress and the updater's preferences
         // (e.g. "Automatically check for updates") go too.
         if let domain = Bundle.main.bundleIdentifier {
             UserDefaults.standard.removePersistentDomain(forName: domain)

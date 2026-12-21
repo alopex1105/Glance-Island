@@ -156,7 +156,7 @@ struct CameraSettingsPage: View {
     }
 
     private static let continuityCameraWarning =
-        "MacOS doesn't allow an iPhone camera start while your Mac is locked, so Glance uses another camera on the lock screen."
+        "MacOS doesn't allow an iPhone camera start while your Mac is locked, so Glance Island uses another camera on the lock screen."
 
         private func cameraLabel(for id: String?) -> String {
         guard let id, let device = devices.first(where: { $0.id == id }) else {

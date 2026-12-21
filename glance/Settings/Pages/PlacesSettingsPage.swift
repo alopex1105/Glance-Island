@@ -122,11 +122,11 @@ struct PlacesSettingsPage: View {
         SettingsIntroView(
             icon: "location.fill",
             title: "Places",
-            subtitle: "Only use Glance in trusted\nplaces or on trusted networks.",
+            subtitle: "Only use Glance Island in trusted\nplaces or on trusted networks.",
             buttonTitle: introButtonTitle,
             isButtonEnabled: !isWaitingForPermission,
             warning: placesMonitor.isPermissionDenied
-                ? "Glance needs Location access to see which Wi-Fi network you're on and where your Mac is. Turn it on in System Settings → Privacy & Security → Location Services."
+                ? "Glance Island needs Location access to see which Wi-Fi network you're on and where your Mac is. Turn it on in System Settings → Privacy & Security → Location Services."
                 : nil,
             action: placesMonitor.turnOn
         )
@@ -153,7 +153,7 @@ struct PlacesSettingsPage: View {
             SettingsGroup {
                 statusRow
                 SettingsGroupDivider()
-                SettingsRowContent(title: "Only use Glance in trusted places") {
+                SettingsRowContent(title: "Only use Glance Island in trusted places") {
                     GlanceToggle(isOn: Binding(
                         get: { settings.placesEnabled },
                         set: { newValue in
@@ -199,7 +199,7 @@ struct PlacesSettingsPage: View {
                     Text("Location access is off")
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(SettingsMetrics.textPrimary)
-                    Text("Glance is paused everywhere until Location access is turned back on.")
+                    Text("Glance Island is paused everywhere until Location access is turned back on.")
                         .font(.system(size: 12))
                         .foregroundStyle(SettingsMetrics.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -237,9 +237,9 @@ struct PlacesSettingsPage: View {
     private var statusPresentation: (icon: String, color: Color, text: String, detail: String?) {
         switch placesMonitor.gate {
         case .trusted(.network(let ssid)):
-            return ("checkmark.circle.fill", GlanceTheme.statusGranted, "Glance is active", ssid)
+            return ("checkmark.circle.fill", GlanceTheme.statusGranted, "Glance Island is active", ssid)
         case .trusted(.location(let name)):
-            return ("checkmark.circle.fill", GlanceTheme.statusGranted, "Glance is active", name)
+            return ("checkmark.circle.fill", GlanceTheme.statusGranted, "Glance Island is active", name)
         case .pending:
             return ("ellipsis.circle.fill", SettingsMetrics.textTertiary, "Checking where this Mac is…", nil)
         case .untrusted:
@@ -247,7 +247,7 @@ struct PlacesSettingsPage: View {
         case .noPermission:
             return ("pause.circle.fill", GlanceTheme.statusDenied, "Paused", "Location access off")
         case .notRequired:
-            return ("checkmark.circle.fill", GlanceTheme.statusGranted, "Glance is active everywhere", nil)
+            return ("checkmark.circle.fill", GlanceTheme.statusGranted, "Glance Island is active everywhere", nil)
         }
     }
 

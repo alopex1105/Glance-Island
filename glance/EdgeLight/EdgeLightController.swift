@@ -27,7 +27,7 @@ final class EdgeLightController {
 
     private let fadeDuration: TimeInterval = 0.35
 
-    static let log = Logger(subsystem: "com.jonathan.glance", category: "edgelight")
+    static let log = Logger(subsystem: "com.gavyn.glanceisland", category: "edgelight")
 
     private init() {}
 

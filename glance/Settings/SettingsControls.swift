@@ -602,9 +602,9 @@ struct GlanceOffStateView: View {
         if isDataUnreadable {
             SettingsIntroView(
                 icon: "lock.trianglebadge.exclamationmark.fill",
-                title: "Glance can't read its data",
+                title: "Glance Island can't read its data",
                 subtitle: "It was encrypted on another Mac, likely before a migration or Time Machine restore. "
-                    + "Clear all data to set Glance up again.",
+                    + "Clear all data to set Glance Island up again.",
                 buttonTitle: "Clear all data",
                 action: { withAnimation(SettingsMetrics.popupAnimation) { isConfirmingClear = true } }
             )
@@ -612,7 +612,7 @@ struct GlanceOffStateView: View {
         } else {
             SettingsIntroView(
                 icon: "lock.fill",
-                title: "Glance is off",
+                title: "Glance Island is off",
                 buttonTitle: isUnlocking ? "Authenticating…" : "Turn on",
                 isButtonEnabled: !isUnlocking,
                 caption: error,

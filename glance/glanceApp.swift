@@ -27,7 +27,7 @@ struct glanceApp: App {
         DispatchQueue.main.async {
             delegate.bindOpenWindowAction { open(id: "settings") }
         }
-        return Window("Glance Settings", id: "settings") {
+        return Window("Glance Island Settings", id: "settings") {
             SettingsWindowView(environment: appDelegate.environment)
                 .onAppear {
                     delegate.bindOpenWindowAction { open(id: "settings") }
@@ -73,8 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         openSettingsWindowAction = action
     }
 
-    /// Guards `environment.updater.start()` against running twice — reachable from two call sites, and Sparkle doesn't promise
-    /// starting an already-started `SPUUpdater` is a safe no-op.
+    /// Guards `environment.updater.start()` against running twice — it's reachable from two call sites.
     private var hasStartedUpdater = false
 
     /// Accessory before the Dock binds this launch to a persistent tile — starting `.regular` made the pinned icon bounce and
@@ -124,8 +123,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
             name: NSWindow.willCloseNotification, object: nil
         )
 
-        // Deferred until onboarding is done — Sparkle's own "Check for updates automatically?" consent alert fires the moment
-        // it starts on a fresh install, and starting unconditionally here used to pop it mid-onboarding.
+        // Deferred until onboarding is done, so an update alert can't pop up mid-onboarding.
         if GlanceSettings.shared.hasCompletedOnboarding {
             if GlanceSettings.shared.hasAcknowledgedSecurityNotice {
                 startUpdaterIfNeeded()
@@ -391,7 +389,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
     }
 
     /// Hides the Dock icon once no `canBecomeMain` window is left (`revealSettingsWindow()` brings it back) — excludes non-main
-    /// windows like the lock-screen notch overlay, and backs off while Sparkle's update window is showing.
+    /// windows like the lock-screen notch overlay, and backs off while an update alert is showing.
     @objc private func windowWillClose(_ notification: Notification) {
         guard let closingWindow = notification.object as? NSWindow, closingWindow.canBecomeMain else { return }
         guard !environment.updater.isPresentingUpdateUI else { return }

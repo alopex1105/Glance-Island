@@ -42,7 +42,7 @@ enum PlacesError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noPermission:
-            return "Glance needs Location access to add a location."
+            return "Glance Island needs Location access to add a location."
         case .noFix:
             return "Couldn't find this Mac's location. Make sure Wi-Fi is on and try again."
         case .inaccurate(let meters):
@@ -106,7 +106,7 @@ final class PlacesMonitor {
     @ObservationIgnored private var fixWaiters: [UUID: CheckedContinuation<CLLocation, Error>] = [:]
     private static let fixTimeout: Duration = .seconds(15)
 
-    private static let logger = Logger(subsystem: "com.jonathan.glance", category: "places")
+    private static let logger = Logger(subsystem: "com.gavyn.glanceisland", category: "places")
 
     init() {
         authorization = locationManager.authorizationStatus

@@ -24,8 +24,8 @@ enum GlancePermission: Hashable {
 
     var detail: String {
         switch self {
-        case .camera: return "Glance needs the camera to recognise your face."
-        case .accessibility: return "Glance needs Accessibility to type your password on the lock screen."
+        case .camera: return "Glance Island needs the camera to recognise your face."
+        case .accessibility: return "Glance Island needs Accessibility to type your password on the lock screen."
         }
     }
 

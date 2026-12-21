@@ -67,7 +67,7 @@ final class SessionAutoLocker {
         center.requestAuthorization(options: [.alert]) { granted, _ in
             guard granted else { return }
             let content = UNMutableNotificationContent()
-            content.title = "Glance turned off"
+            content.title = "Glance Island turned off"
             content.body = "It locked after being idle. Click to turn it back on with Touch ID."
             center.add(UNNotificationRequest(identifier: noticeIdentifier, content: content, trigger: nil))
         }

@@ -1328,7 +1328,7 @@ final class OnboardingController {
 
         do {
             try await Task.detached(priority: .userInitiated) {
-                try await SecureCredentialManager.unlockSession(reason: "Set up Glance")
+                try await SecureCredentialManager.unlockSession(reason: "Set up Glance Island")
             }.value
 
             // Only now that the session key exists can samples be encrypted and saved.
