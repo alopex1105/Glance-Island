@@ -132,8 +132,9 @@ final class NotchOverlayController {
         hasPrimedWindow = true // already shown+rendered while closed, same effect as primeWindowIfNeeded
         updateInteractivity()
 
-        guard geometry.style == .pill else {
-            // The notch silhouette has nowhere to travel from — it's on top of hardware already there.
+        guard geometry.slidesIntoPlace else {
+            // The notch silhouette (or the hardware island's capsule) has nowhere to travel from —
+            // it's on top of hardware already there.
             isPillDocked = true
             return
         }
@@ -173,7 +174,9 @@ final class NotchOverlayController {
         content = .scan(.idle)
         windowController.setInteractive(false)
 
-        guard geometry.style == .pill, windowController.isVisible else {
+        // A hardware island's resting capsule sits behind the cutout, so like the notch it
+        // can be hidden right away — there's no visible pill to slide off first.
+        guard geometry.slidesIntoPlace, windowController.isVisible else {
             windowController.hide()
             return
         }

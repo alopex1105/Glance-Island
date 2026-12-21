@@ -9,12 +9,24 @@ import AppKit
 import CoreGraphics
 
 struct NotchGeometry {
-    /// Physical notch's own dimensions, or `pillClosedSize`.
+    /// Physical notch's own dimensions, the hardware island's (shrunk by `islandClosedShrink`), or `pillClosedSize`.
     let closedSize: CGSize
     /// True if this screen has a real physical notch (vs. the pill fallback).
     let isPhysicalNotch: Bool
+    /// True if the camera sits in a floating, Dynamic Island–style cutout rather than a notch (see "Hardware island"
+    /// below). Such a screen wears the pill silhouette, but docks on the hardware instead of sliding in from off-screen.
+    var isHardwareIsland: Bool = false
+    /// Pill style only: screen top edge → the resting pill's top edge.
+    var pillTopOffset: CGFloat = NotchGeometry.pillTopGap
+    /// Pill style only: screen top edge → the expanded panel's top edge. Differs from `pillTopOffset` only on a
+    /// hardware island, whose open panels line up with macOS's own camera island instead of the cutout.
+    var pillOpenTopOffset: CGFloat = NotchGeometry.pillTopGap
 
     var style: NotchPanelStyle { isPhysicalNotch ? .notch : .pill }
+
+    /// Only the software pill of a notchless screen travels on/off screen. A notch, or a hardware island, is already
+    /// there, so the panel docks on it from the start and hides at its closed size with nothing left to animate.
+    var slidesIntoPlace: Bool { style == .pill && !isHardwareIsland }
 
     /// Fixed footprint of expanded scan-mode content in notch style. Sized for the
     /// square (432x432) scan animation plus breathing room. Pill has its own `pillOpenSize`.
@@ -63,6 +75,47 @@ struct NotchGeometry {
     static let pillContentPaddingLeading: CGFloat = 28
     static let pillContentPaddingTrailing: CGFloat = 28
     static let pillContentPaddingBottom: CGFloat = 28
+
+    // MARK: - Hardware island (Dynamic Island MacBook Pro) — EDIT HERE
+    //
+    // Newer MacBook Pros put the camera in a floating pill with display above it, not a notch cut into the top edge.
+    // macOS still reports a menu-bar safe area with two auxiliary areas flanking a gap, so `forScreen` tells the two
+    // apart by the gap's shape: a notch is several times wider than the menu bar is tall (~185×32pt on a 14-inch),
+    // the island isn't (59×40pt on a Mac17,13). No API reports the island's own outline, so the insets below were
+    // measured from footage of that Mac and may need nudging on others.
+
+    /// Gap width ÷ safe-area height below which the cutout counts as an island rather than a notch.
+    static let islandMaxAspectRatio: CGFloat = 3
+
+    /// Display between the screen's top edge and the island's top edge (~8pt measured).
+    static let islandTopInset: CGFloat = 8
+    /// Display between the island's bottom edge and the bottom of the safe area (~0pt measured).
+    static let islandBottomInset: CGFloat = 0
+
+    /// How much smaller, in each dimension, the resting capsule is than the measured island, centered on it. A capsule
+    /// shrunk like this lies wholly behind the cutout, so the panel is invisible at rest and the hand-off when the
+    /// window hides can't show a seam, even if the measurements above are off by a point or two.
+    static let islandClosedShrink: CGFloat = 4
+
+    /// While the camera is on, macOS grows its own island to about this size (a camera glyph, then a green dot), drawn
+    /// above every window, this one included. Open panels enclose it so the two read as one island rather than its
+    /// edge poking out of Glance's, and keep their own content off its trailing half, where the glyphs sit.
+    /// ~148×38pt, ~6pt from the top edge, measured from footage.
+    static let systemCameraIslandSize = CGSize(width: 148, height: 38)
+    static let systemCameraIslandTopInset: CGFloat = 6
+
+    /// Minimal style on an island: lock and video packed on the leading side, left of the cutout, while the trailing
+    /// side is left to macOS's camera glyphs. Wide enough that the leading pair clears the cutout.
+    static let islandMinimalOpenSize = CGSize(width: 190, height: 40)
+    /// Gap between the lock glyph and the video when they're packed side by side.
+    static let islandMinimalItemSpacing: CGFloat = 4
+
+    /// Original style on an island: the pill's square card, widened to enclose macOS's camera island.
+    static let islandOpenSize = CGSize(width: 200, height: 200)
+    /// Small enough that the card's top corners don't cut inside macOS's camera island where it is widest.
+    static let islandOpenTopRadius: CGFloat = 36
+    /// Pushes the scan video below the cutout and macOS's camera island, which sit at the top of the card.
+    static let islandContentPaddingTop: CGFloat = 46
 
     // MARK: - Panel open/close springs — EDIT HERE
     //
@@ -218,12 +271,18 @@ struct NotchGeometry {
                 height: contentHeight + notchShadowPadding + hoverBump
             )
         case .pill:
-            let contentWidth = max(pillOpenSize.width, OnboardingMetrics.maxPanelWidth)
-            let contentHeight = max(pillOpenSize.height, OnboardingMetrics.maxPanelHeight(for: .pill))
+            // The hardware island's panels share this window, so it must fit them too.
+            let contentWidth = max(
+                pillOpenSize.width, islandOpenSize.width, islandMinimalOpenSize.width, OnboardingMetrics.maxPanelWidth
+            )
+            let contentHeight = max(
+                pillOpenSize.height, islandOpenSize.height, OnboardingMetrics.maxPanelHeight(for: .pill)
+            )
+            // The detached pill's panel is pushed down by its top offset — the largest any pill geometry uses.
+            let topOffset = max(pillTopGap, islandTopInset + islandClosedShrink / 2, systemCameraIslandTopInset)
             return CGSize(
                 width: contentWidth + pillShadowPadding * 2 + hoverBump,
-                // `pillTopGap` since the detached pill's panel is pushed down by that much.
-                height: contentHeight + pillShadowPadding + hoverBump + pillTopGap
+                height: contentHeight + pillShadowPadding + hoverBump + topOffset
             )
         }
     }
@@ -249,6 +308,21 @@ struct NotchGeometry {
         // the 200-point housing on several MacBook Pro models.
         let width = screen.frame.width - leftPadding - rightPadding
         let height = screen.safeAreaInsets.top
+
+        // A floating camera island, not a notch — see "Hardware island" above.
+        if width > 0, width < height * islandMaxAspectRatio {
+            let islandHeight = max(0, height - islandTopInset - islandBottomInset)
+            return NotchGeometry(
+                closedSize: CGSize(
+                    width: max(0, width - islandClosedShrink),
+                    height: max(0, islandHeight - islandClosedShrink)
+                ),
+                isPhysicalNotch: false,
+                isHardwareIsland: true,
+                pillTopOffset: islandTopInset + islandClosedShrink / 2,
+                pillOpenTopOffset: systemCameraIslandTopInset
+            )
+        }
 
         return NotchGeometry(closedSize: CGSize(width: width, height: height), isPhysicalNotch: true)
     }

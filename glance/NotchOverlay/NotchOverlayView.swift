@@ -5,7 +5,8 @@
 //  SwiftUI root hosted inside the fixed-size NotchWindow — only content moves/resizes.
 //  Two silhouettes per screen (see NotchPanelStyle): `.notch` sits on the physical
 //  cutout; `.pill` is a detached island that slides on/off screen (and docks in place
-//  on the lock screen instead of sliding).
+//  on the lock screen instead of sliding). On a hardware island (`geometry.isHardwareIsland`)
+//  the pill never slides — it grows out of, and shrinks back behind, the camera cutout.
 //
 //  Enter/exit choreography (pill only, see `scheduleChoreography()`) staggers slide vs.
 //  expansion using real `Task.sleep` delays on separate `@State` mirrors, not two
@@ -62,6 +63,10 @@ struct NotchOverlayView: View {
         controller.geometry.style
     }
 
+    private var isHardwareIsland: Bool {
+        controller.geometry.isHardwareIsland
+    }
+
     /// `scheduleChoreography()` compares this against `visualIsExpanded` to decide what needs to move.
     private var targetIsExpanded: Bool {
         switch controller.phase {
@@ -70,12 +75,12 @@ struct NotchOverlayView: View {
         }
     }
 
-    /// Notch style is always positioned (the physical notch never travels). Expanded
-    /// always implies positioned regardless of the docked flag, so a mid-success
-    /// `disarm()` (which undocks) doesn't yank the panel away mid-animation.
+    /// Notch style and the hardware island are always positioned (the hardware never
+    /// travels). Expanded always implies positioned regardless of the docked flag, so a
+    /// mid-success `disarm()` (which undocks) doesn't yank the panel away mid-animation.
     private var targetIsPositioned: Bool {
         if targetIsExpanded { return true }
-        if style == .notch { return true }
+        if !controller.geometry.slidesIntoPlace { return true }
         return controller.isPillDocked
     }
 
@@ -98,7 +103,8 @@ struct NotchOverlayView: View {
     }
 
     private var scanOpenSize: CGSize {
-        style == .notch ? NotchGeometry.notchOpenSize : NotchGeometry.pillOpenSize
+        if isHardwareIsland { return NotchGeometry.islandOpenSize }
+        return style == .notch ? NotchGeometry.notchOpenSize : NotchGeometry.pillOpenSize
     }
 
     /// In notch style the width grows to add flanking black beside the physical cutout;
@@ -111,6 +117,7 @@ struct NotchOverlayView: View {
                 height: closedBodySize.height + NotchGeometry.minimalNotchHeightBump
             )
         case .pill:
+            if isHardwareIsland { return NotchGeometry.islandMinimalOpenSize }
             return CGSize(
                 width: NotchGeometry.minimalPillOpenWidth,
                 height: NotchGeometry.minimalPillOpenHeight
@@ -162,6 +169,7 @@ struct NotchOverlayView: View {
                     ? NotchGeometry.minimalNotchTopRadius
                     : minimalOpenBodySize.height / 2
             }
+            if isHardwareIsland, onboardingController == nil { return NotchGeometry.islandOpenTopRadius }
             return style == .notch ? NotchGeometry.openTopRadius : NotchGeometry.pillOpenCornerRadius
         }
         // Half the height is exactly a capsule end, in pill style.
@@ -205,7 +213,9 @@ struct NotchOverlayView: View {
         guard visualIsPositioned else {
             return -(closedBodySize.height + NotchGeometry.pillOffscreenSlack)
         }
-        return NotchGeometry.pillTopGap
+        // Rides the expansion spring, so a hardware island's open panel rises the
+        // couple of points from the cutout to macOS's camera island as it grows.
+        return visualIsExpanded ? controller.geometry.pillOpenTopOffset : controller.geometry.pillTopOffset
     }
 
     /// So it resolves into focus as it slides down, rather than snapping in.
@@ -214,7 +224,8 @@ struct NotchOverlayView: View {
     }
 
     private var scanContentPaddingTop: CGFloat {
-        style == .pill ? NotchGeometry.pillContentPaddingTop : NotchGeometry.notchContentPaddingTop
+        if isHardwareIsland { return NotchGeometry.islandContentPaddingTop }
+        return style == .pill ? NotchGeometry.pillContentPaddingTop : NotchGeometry.notchContentPaddingTop
     }
 
     private var scanContentPaddingLeading: CGFloat {
@@ -287,7 +298,9 @@ struct NotchOverlayView: View {
                     ? NotchGeometry.minimalNotchMediaVerticalInset
                     : NotchGeometry.minimalMediaVerticalInset,
                 pulseScale: scanPulseScale,
-                pulseOpacity: scanPulseOpacity
+                pulseOpacity: scanPulseOpacity,
+                packsLeading: isHardwareIsland,
+                itemSpacing: NotchGeometry.islandMinimalItemSpacing
             )
         } else {
             DepthScanAnimationView(media: controller.media, depthProgress: isScanDepthFlat ? 0 : 1)
@@ -421,7 +434,7 @@ struct NotchOverlayView: View {
         scanDepthTask = nil
         if visualIsExpanded {
             scanDepthTask = Task {
-                let delay = style == .pill
+                let delay = controller.geometry.slidesIntoPlace
                     ? NotchGeometry.pillScanDepthEnterDelay : NotchGeometry.scanDepthEnterDelay
                 try? await Task.sleep(for: .seconds(delay))
                 guard !Task.isCancelled else { return }
@@ -546,7 +559,7 @@ struct NotchOverlayView: View {
         case .placesNotice:
             placesNoticeTask?.cancel()
             isPlacesNoticeCrossedOut = false
-            let delay = (style == .pill ? NotchGeometry.pillEnterExpansionDelay : 0) + 0.45
+            let delay = (controller.geometry.slidesIntoPlace ? NotchGeometry.pillEnterExpansionDelay : 0) + 0.45
             placesNoticeTask = Task {
                 try? await Task.sleep(for: .seconds(delay))
                 guard !Task.isCancelled else { return }
@@ -604,7 +617,7 @@ struct NotchOverlayView: View {
 
         // Pill doesn't start expanding until `pillEnterExpansionDelay` elapses, so
         // that's added on top here too.
-        let entryDelay = (style == .pill ? NotchGeometry.pillEnterExpansionDelay : 0)
+        let entryDelay = (controller.geometry.slidesIntoPlace ? NotchGeometry.pillEnterExpansionDelay : 0)
             + NotchGeometry.scanPulseStartDelay
         let half = NotchGeometry.scanPulseHalfCycleDuration
         let hold = NotchGeometry.scanPulseHoldDuration
