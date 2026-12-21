@@ -117,7 +117,9 @@ struct NotchOverlayView: View {
                 height: closedBodySize.height + NotchGeometry.minimalNotchHeightBump
             )
         case .pill:
-            if isHardwareIsland { return NotchGeometry.islandMinimalOpenSize }
+            if isHardwareIsland {
+                return isPlacesNotice ? NotchGeometry.islandPlacesNoticeOpenSize : NotchGeometry.islandMinimalOpenSize
+            }
             return CGSize(
                 width: NotchGeometry.minimalPillOpenWidth,
                 height: NotchGeometry.minimalPillOpenHeight
@@ -218,6 +220,14 @@ struct NotchOverlayView: View {
         return visualIsExpanded ? controller.geometry.pillOpenTopOffset : controller.geometry.pillTopOffset
     }
 
+    /// On a hardware island, an open scan panel centres on macOS's camera island (a little right of the cutout) and
+    /// eases back over the cutout as it closes. Onboarding and the Places notice stay centred: the notice runs with
+    /// the camera off, and onboarding's panel is much wider than macOS's island.
+    private var horizontalOffset: CGFloat {
+        guard visualIsExpanded, onboardingController == nil, !isPlacesNotice else { return 0 }
+        return controller.geometry.openCenterOffsetX
+    }
+
     /// So it resolves into focus as it slides down, rather than snapping in.
     private var panelBlur: CGFloat {
         style == .pill && !visualIsPositioned ? NotchGeometry.pillEnterBlur : 0
@@ -298,9 +308,7 @@ struct NotchOverlayView: View {
                     ? NotchGeometry.minimalNotchMediaVerticalInset
                     : NotchGeometry.minimalMediaVerticalInset,
                 pulseScale: scanPulseScale,
-                pulseOpacity: scanPulseOpacity,
-                packsLeading: isHardwareIsland,
-                itemSpacing: NotchGeometry.islandMinimalItemSpacing
+                pulseOpacity: scanPulseOpacity
             )
         } else {
             DepthScanAnimationView(media: controller.media, depthProgress: isScanDepthFlat ? 0 : 1)
@@ -373,7 +381,7 @@ struct NotchOverlayView: View {
         .animation(expansionAnimation(entering: true), value: onboardingController?.panelSize)
         .blur(radius: panelBlur)
         // Applied after the shadow so both travel together, before `.onHover`.
-        .offset(y: verticalOffset)
+        .offset(x: horizontalOffset, y: verticalOffset)
         .animation(.easeOut(duration: 0.18), value: isHovering)
         .onHover { hovering in
             isHovering = hovering

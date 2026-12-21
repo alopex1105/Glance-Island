@@ -21,6 +21,9 @@ struct NotchGeometry {
     /// Pill style only: screen top edge → the expanded panel's top edge. Differs from `pillTopOffset` only on a
     /// hardware island, whose open panels line up with macOS's own camera island instead of the cutout.
     var pillOpenTopOffset: CGFloat = NotchGeometry.pillTopGap
+    /// Pill style only: how far right of the screen's centre the expanded scan panel sits. Non-zero only on a hardware
+    /// island, where it centres the panel on macOS's camera island, which sits a little right of the cutout.
+    var openCenterOffsetX: CGFloat = 0
 
     var style: NotchPanelStyle { isPhysicalNotch ? .notch : .pill }
 
@@ -97,18 +100,25 @@ struct NotchGeometry {
     /// window hides can't show a seam, even if the measurements above are off by a point or two.
     static let islandClosedShrink: CGFloat = 4
 
-    /// While the camera is on, macOS grows its own island to about this size (a camera glyph, then a green dot), drawn
-    /// above every window, this one included. Open panels enclose it so the two read as one island rather than its
-    /// edge poking out of Glance's, and keep their own content off its trailing half, where the glyphs sit.
-    /// ~148×38pt, ~6pt from the top edge, measured from footage.
+    /// While the camera is on, macOS grows its own island to about this size (a camera glyph and a green dot for a
+    /// couple of seconds, then just the dot), with a faint grey rim, drawn above every window, this one included.
+    /// Nothing Glance draws underneath it shows, so open panels are centred on it with an even black ring around it,
+    /// and keep their content outside it. Measured from footage: ~148×38pt, ~4pt from the top edge, its centre ~5.5pt
+    /// right of the cutout's.
     static let systemCameraIslandSize = CGSize(width: 148, height: 38)
-    static let systemCameraIslandTopInset: CGFloat = 6
+    static let systemCameraIslandTopInset: CGFloat = 4
+    static let systemCameraIslandCenterOffsetX: CGFloat = 5.5
+    /// Black left showing above and below macOS's camera island by an open panel.
+    static let islandOpenRing: CGFloat = 2
+    /// Screen top edge → an open panel's top edge on an island.
+    static let islandOpenTopOffset: CGFloat = systemCameraIslandTopInset - islandOpenRing
 
-    /// Minimal style on an island: lock and video packed on the leading side, left of the cutout, while the trailing
-    /// side is left to macOS's camera glyphs. Wide enough that the leading pair clears the cutout.
-    static let islandMinimalOpenSize = CGSize(width: 190, height: 40)
-    /// Gap between the lock glyph and the video when they're packed side by side.
-    static let islandMinimalItemSpacing: CGFloat = 4
+    /// Minimal style on an island: [ lock ][ macOS's camera island ][ video ], so neither sits under the camera glyphs.
+    /// 148pt for macOS's island, plus on each side a 6pt gap, the 34pt video slot, and 8pt to the capsule's end.
+    /// Height: macOS's island plus `islandOpenRing` above and below.
+    static let islandMinimalOpenSize = CGSize(width: 244, height: 42)
+    /// The Places notice on an island: the camera is off, so only the cutout sits between its two icons.
+    static let islandPlacesNoticeOpenSize = CGSize(width: 160, height: 42)
 
     /// Original style on an island: the pill's square card, widened to enclose macOS's camera island.
     static let islandOpenSize = CGSize(width: 200, height: 200)
@@ -272,14 +282,17 @@ struct NotchGeometry {
             )
         case .pill:
             // The hardware island's panels share this window, so it must fit them too.
+            // An island's open panels are also shifted right by `systemCameraIslandCenterOffsetX`, and the window
+            // stays centred, so it needs that much again on both sides.
             let contentWidth = max(
-                pillOpenSize.width, islandOpenSize.width, islandMinimalOpenSize.width, OnboardingMetrics.maxPanelWidth
+                pillOpenSize.width, OnboardingMetrics.maxPanelWidth,
+                max(islandOpenSize.width, islandMinimalOpenSize.width) + systemCameraIslandCenterOffsetX * 2
             )
             let contentHeight = max(
                 pillOpenSize.height, islandOpenSize.height, OnboardingMetrics.maxPanelHeight(for: .pill)
             )
             // The detached pill's panel is pushed down by its top offset — the largest any pill geometry uses.
-            let topOffset = max(pillTopGap, islandTopInset + islandClosedShrink / 2, systemCameraIslandTopInset)
+            let topOffset = max(pillTopGap, islandTopInset + islandClosedShrink / 2, islandOpenTopOffset)
             return CGSize(
                 width: contentWidth + pillShadowPadding * 2 + hoverBump,
                 height: contentHeight + pillShadowPadding + hoverBump + topOffset
@@ -320,7 +333,8 @@ struct NotchGeometry {
                 isPhysicalNotch: false,
                 isHardwareIsland: true,
                 pillTopOffset: islandTopInset + islandClosedShrink / 2,
-                pillOpenTopOffset: systemCameraIslandTopInset
+                pillOpenTopOffset: islandOpenTopOffset,
+                openCenterOffsetX: systemCameraIslandCenterOffsetX
             )
         }
 
