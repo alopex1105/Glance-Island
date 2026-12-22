@@ -20,6 +20,9 @@ struct AboutSettingsPage: View {
 
     /// Set once "Clear" has been held down — the popup is the second, final ask.
     @State private var isConfirmingClear = false
+    /// The license notice open in the popup, if any. It shares the page's one popup with "Clear all data": a second
+    /// `settingsPopup` on this page would override the first's preference rather than sit beside it.
+    @State private var shownLicense: LicenseNotice?
 
     private var versionString: String {
         let info = Bundle.main.infoDictionary
@@ -33,6 +36,7 @@ struct AboutSettingsPage: View {
             header
             updatesGroup
             creditsSection
+            licensesSection
             SettingsGroup {
                 SettingsRowContent(title: "Clear all data") {
                     HoldToConfirmButton(title: "Clear") {
@@ -41,7 +45,30 @@ struct AboutSettingsPage: View {
                 }
             }
         }
-        .clearAllDataPopup(isPresented: $isConfirmingClear)
+        .settingsPopup(isPresented: isShowingPopup) { popupContent }
+    }
+
+    private var isShowingPopup: Binding<Bool> {
+        Binding(
+            get: { isConfirmingClear || shownLicense != nil },
+            set: { shown in
+                guard !shown else { return }
+                isConfirmingClear = false
+                shownLicense = nil
+            }
+        )
+    }
+
+    @ViewBuilder
+    private var popupContent: some View {
+        if let shownLicense {
+            LicenseNoticePopup(notice: shownLicense)
+        } else {
+            ClearAllDataPopup(
+                onCancel: { withAnimation(SettingsMetrics.popupAnimation) { isConfirmingClear = false } },
+                onConfirm: GlanceDataReset.clearAllDataAndRelaunch
+            )
+        }
     }
 
     private var header: some View {
@@ -102,6 +129,22 @@ struct AboutSettingsPage: View {
                 ForEach(Array(Self.credits.enumerated()), id: \.element.name) { index, credit in
                     if index > 0 { SettingsGroupDivider() }
                     CreditRow(credit: credit)
+                }
+            }
+        }
+    }
+
+    /// What has to travel with every copy of the app: the MIT notices, the face model's non-commercial terms and the
+    /// disclaimer. Each row opens the full text.
+    private var licensesSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SettingsSectionTitle(text: "Licenses")
+            SettingsGroup {
+                ForEach(Array(LicenseNotice.allCases.enumerated()), id: \.element) { index, notice in
+                    if index > 0 { SettingsGroupDivider() }
+                    SettingsActionRowContent(title: notice.title, subtitle: notice.summary, buttonTitle: "View") {
+                        withAnimation(SettingsMetrics.popupAnimation) { shownLicense = notice }
+                    }
                 }
             }
         }
@@ -185,8 +228,9 @@ private struct CreditRow: View {
 // MARK: - Clear all data popup
 
 extension View {
-    /// The "Clear all data" confirmation, shared by About's row and the locked pages' recovery button
-    /// (`GlanceOffStateView`), so wiping everything always asks the same way.
+    /// The "Clear all data" confirmation for the locked pages' recovery button (`GlanceOffStateView`). About shows
+    /// the same `ClearAllDataPopup` through its own popup, which it shares with the license notices, so wiping
+    /// everything always asks the same way.
     func clearAllDataPopup(isPresented: Binding<Bool>) -> some View {
         settingsPopup(isPresented: isPresented) {
             ClearAllDataPopup(

@@ -6,7 +6,7 @@ Glance Island is a free, unofficial fork of [Glance](https://github.com/jonnyoo/
 
 > Glance Island isn't made or supported by the author of Glance. Please report problems with it [here](https://github.com/alopex1105/Glance/issues), not to the original project.
 
-**[Download the latest release](https://github.com/alopex1105/Glance/releases/latest)** · macOS 15 Sequoia or later · Apple Silicon or Intel
+**[Download Glance Island](https://github.com/alopex1105/Glance/releases/latest/download/Glance-Island.dmg)** ([all releases](https://github.com/alopex1105/Glance/releases)) · macOS 15 Sequoia or later · Apple Silicon or Intel
 
 > [!WARNING]
 >
@@ -34,13 +34,13 @@ Everything else, from face recognition and liveness checks to Trusted places and
 
 ## Installation
 
-1. Download the `.zip` from the [latest release](https://github.com/alopex1105/Glance/releases/latest) and open it.
-2. Drag **Glance Island** into your **Applications** folder, then open it.
+1. Download [`Glance-Island.dmg`](https://github.com/alopex1105/Glance/releases/latest/download/Glance-Island.dmg) and open it.
+2. Drag **Glance Island** onto the **Applications** shortcut next to it, then open Glance Island from your Applications folder.
 3. Follow the setup to enroll your face and store your password.
 
 **Coming from the official Glance?** Glance Island starts fresh: set up your face and password again. Quit Glance and remove it from Applications (and from System Settings → General → Login Items), so only one of them watches the lock screen.
 
-**Updating:** when a new version is out, Glance Island offers to open its download page. Download it and drag it into Applications to replace the old one. Your face and settings stay.
+**Updating:** when a new version is out, Glance Island offers to open its download page. Quit Glance Island, download the new `Glance-Island.dmg` and drag the app onto Applications to replace the old one. Your face and settings stay.
 
 ## Permissions
 
@@ -89,7 +89,7 @@ In Xcode, choose your own team under the target's **Signing & Capabilities**, th
 
 The code is under the [MIT License](LICENSE), © Jonathan Zhou, with modifications in this fork under the same license.
 
-The face recognition model is converted from InsightFace's pretrained ArcFace weights, which InsightFace makes available for non-commercial use only. Glance Island is free, and it can't be sold or built into a paid product.
+The face recognition model is converted from InsightFace's pretrained ArcFace weights, which InsightFace makes available for non-commercial research purposes only. Glance Island is free, and it can't be sold or built into a paid product. The app carries these notices, with a disclaimer, under **Settings → About → Licenses**.
 
 ---
 
@@ -97,7 +97,7 @@ The face recognition model is converted from InsightFace's pretrained ArcFace we
 
 **Glance Island** 是 [Glance](https://github.com/jonnyoo/glance)（作者 Jonathan Zhou）的非官方免費修改版，用 Mac 的鏡頭刷臉解鎖，所有運算都在你的電腦上完成。這個版本專門為**相機在「動態島」造型開孔裡**的新款 MacBook Pro 重新設計了介面。
 
-- **下載：**到 [Releases](https://github.com/alopex1105/Glance/releases/latest) 下載 `.zip`，打開後把 Glance Island 拖進「應用程式」資料夾。
+- **下載：**下載 [`Glance-Island.dmg`](https://github.com/alopex1105/Glance/releases/latest/download/Glance-Island.dmg)，打開後把 Glance Island 拖到旁邊的「應用程式」捷徑上。
 - **安全提醒：**Mac 的鏡頭沒有深度感測，安全性**不如** iPhone 的 Face ID。它能擋住照片，但不一定擋得住影片。它的原理是在鎖定畫面幫你打密碼，請把它當作方便的功能，而不是更安全的鎖。
 - **從官方 Glance 換過來：**需要重新登錄臉和密碼，並移除官方版，避免兩個同時運作。
 - **更新：**app 每天會檢查一次有沒有新版，有的話會提醒你去下載。

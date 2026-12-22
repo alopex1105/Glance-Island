@@ -15,5 +15,5 @@ __pycache__/
 
 .DS_Store
 
-# Local release notes
-RELEASING.md
+# Local release notes at the repository root (docs/RELEASING.md is the shared release guide)
+/RELEASING.md

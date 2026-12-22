@@ -6,10 +6,6 @@
 	objectVersion = 77;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		17280C29A9398CBFDE0080BF /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 020486DA199A87C9F636359E /* Sparkle */; };
-/* End PBXBuildFile section */
-
 /* Begin PBXFileReference section */
 		601C493C300FFC8400D3DE9D /* glance.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = glance.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -40,7 +36,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				17280C29A9398CBFDE0080BF /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -83,7 +78,6 @@
 			);
 			name = glance;
 			packageProductDependencies = (
-				020486DA199A87C9F636359E /* Sparkle */,
 			);
 			productName = glance;
 			productReference = 601C493C300FFC8400D3DE9D /* glance.app */;
@@ -113,9 +107,6 @@
 			);
 			mainGroup = 601C4933300FFC8400D3DE9D;
 			minimizedProjectReferenceProxies = 1;
-			packageReferences = (
-				61D2D277C8FB856EB092125F /* XCRemoteSwiftPackageReference "Sparkle" */,
-			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 601C493D300FFC8400D3DE9D /* Products */;
 			projectDirPath = "";
@@ -286,7 +277,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Glance Island";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Glance Island uses the camera on-device to recognize your face for unlocking your Mac, and to let you enroll and preview your face in Settings.";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Jonathan Zhou. Glance Island changes © 2026 alopex1105. MIT License.";
 				INFOPLIST_KEY_NSLocationUsageDescription = "Glance Island uses your location only to check whether you are on a trusted Wi-Fi network or at a trusted place. It never leaves your Mac.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Glance Island uses your location only to check whether you are on a trusted Wi-Fi network or at a trusted place. It never leaves your Mac.";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -326,7 +317,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Glance Island";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Glance Island uses the camera on-device to recognize your face for unlocking your Mac, and to let you enroll and preview your face in Settings.";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Jonathan Zhou. Glance Island changes © 2026 alopex1105. MIT License.";
 				INFOPLIST_KEY_NSLocationUsageDescription = "Glance Island uses your location only to check whether you are on a trusted Wi-Fi network or at a trusted place. It never leaves your Mac.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Glance Island uses your location only to check whether you are on a trusted Wi-Fi network or at a trusted place. It never leaves your Mac.";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -369,25 +360,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCRemoteSwiftPackageReference section */
-		61D2D277C8FB856EB092125F /* XCRemoteSwiftPackageReference "Sparkle" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/sparkle-project/Sparkle";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.6.0;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		020486DA199A87C9F636359E /* Sparkle */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 61D2D277C8FB856EB092125F /* XCRemoteSwiftPackageReference "Sparkle" */;
-			productName = Sparkle;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 601C4934300FFC8400D3DE9D /* Project object */;
 }
