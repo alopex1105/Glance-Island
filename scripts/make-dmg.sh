@@ -22,7 +22,7 @@ set -euo pipefail
 APP_NAME="Glance Island"
 BUNDLE_ID="com.gavyn.glanceisland"
 VOLUME_NAME="Glance Island"
-# Fixed on purpose: https://github.com/alopex1105/Glance/releases/latest/download/Glance-Island.dmg only keeps
+# Fixed on purpose: https://github.com/alopex1105/Glance-Island/releases/latest/download/Glance-Island.dmg only keeps
 # working if every release attaches a file with exactly this name.
 DMG_NAME="Glance-Island.dmg"
 # The original Glance author's Team IDs (project and target level), which the Xcode project still carries until

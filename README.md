@@ -4,9 +4,9 @@
 
 Glance Island is a free, unofficial fork of [Glance](https://github.com/jonnyoo/glance) by Jonathan Zhou. It unlocks your Mac with your face using the webcam, entirely on-device, and its UI is rebuilt for MacBook Pros whose camera sits in a floating, Dynamic Island–style cutout instead of a notch.
 
-> Glance Island isn't made or supported by the author of Glance. Please report problems with it [here](https://github.com/alopex1105/Glance/issues), not to the original project.
+> Glance Island isn't made or supported by the author of Glance. Please report problems with it [here](https://github.com/alopex1105/Glance-Island/issues), not to the original project.
 
-**[Download Glance Island](https://github.com/alopex1105/Glance/releases/latest/download/Glance-Island.dmg)** ([all releases](https://github.com/alopex1105/Glance/releases)) · macOS 15 Sequoia or later · Apple Silicon or Intel
+**[Download Glance Island](https://github.com/alopex1105/Glance-Island/releases/latest/download/Glance-Island.dmg)** ([all releases](https://github.com/alopex1105/Glance-Island/releases)) · macOS 15 Sequoia or later · Apple Silicon or Intel
 
 > [!WARNING]
 >
@@ -34,7 +34,7 @@ Everything else, from face recognition and liveness checks to Trusted places and
 
 ## Installation
 
-1. Download [`Glance-Island.dmg`](https://github.com/alopex1105/Glance/releases/latest/download/Glance-Island.dmg) and open it.
+1. Download [`Glance-Island.dmg`](https://github.com/alopex1105/Glance-Island/releases/latest/download/Glance-Island.dmg) and open it.
 2. Drag **Glance Island** onto the **Applications** shortcut next to it, then open Glance Island from your Applications folder.
 3. Follow the setup to enroll your face and store your password.
 
@@ -71,7 +71,7 @@ See the [original Glance README](https://github.com/jonnyoo/glance#privacy-and-s
 Needs macOS 15+ and Xcode 26+.
 
 ```bash
-git clone https://github.com/alopex1105/Glance.git
+git clone https://github.com/alopex1105/Glance-Island.git
 cd Glance
 open glance.xcodeproj
 ```
@@ -97,9 +97,9 @@ The face recognition model is converted from InsightFace's pretrained ArcFace we
 
 **Glance Island** 是 [Glance](https://github.com/jonnyoo/glance)（作者 Jonathan Zhou）的非官方免費修改版，用 Mac 的鏡頭刷臉解鎖，所有運算都在你的電腦上完成。這個版本專門為**相機在「動態島」造型開孔裡**的新款 MacBook Pro 重新設計了介面。
 
-- **下載：**下載 [`Glance-Island.dmg`](https://github.com/alopex1105/Glance/releases/latest/download/Glance-Island.dmg)，打開後把 Glance Island 拖到旁邊的「應用程式」捷徑上。
+- **下載：**下載 [`Glance-Island.dmg`](https://github.com/alopex1105/Glance-Island/releases/latest/download/Glance-Island.dmg)，打開後把 Glance Island 拖到旁邊的「應用程式」捷徑上。
 - **安全提醒：**Mac 的鏡頭沒有深度感測，安全性**不如** iPhone 的 Face ID。它能擋住照片，但不一定擋得住影片。它的原理是在鎖定畫面幫你打密碼，請把它當作方便的功能，而不是更安全的鎖。
 - **從官方 Glance 換過來：**需要重新登錄臉和密碼，並移除官方版，避免兩個同時運作。
 - **更新：**app 每天會檢查一次有沒有新版，有的話會提醒你去下載。
-- **問題回報：**請到這個專案的 [Issues](https://github.com/alopex1105/Glance/issues)，不要回報給原作者。
+- **問題回報：**請到這個專案的 [Issues](https://github.com/alopex1105/Glance-Island/issues)，不要回報給原作者。
 - 本 app 免費，人臉模型（InsightFace）僅限非商業使用，請勿販售。

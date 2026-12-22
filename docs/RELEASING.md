@@ -17,7 +17,7 @@ Xcode Archive
 **永久下載連結**（之後網站的下載按鈕就用這個）：
 
 ```
-https://github.com/alopex1105/Glance/releases/latest/download/Glance-Island.dmg
+https://github.com/alopex1105/Glance-Island/releases/latest/download/Glance-Island.dmg
 ```
 
 這個連結會自動指向「最新一個正式版」裡名叫 `Glance-Island.dmg` 的附件。所以每次發佈都要遵守三件事：
@@ -98,7 +98,7 @@ repo 不公開的話，大家下載不到，app 的更新檢查也會失敗。
 
 1. 下載最新程式碼，二選一：
    - **Code → Download ZIP**，解壓縮；或
-   - 在終端機 `git clone https://github.com/alopex1105/Glance.git`（repo 公開後不用登入）。
+   - 在終端機 `git clone https://github.com/alopex1105/Glance-Island.git`（repo 公開後不用登入）。
 2. 雙擊 `glance.xcodeproj` 打開。
 3. 確認第 0-3 步的 Team 是你的（如果 Team ID 還沒 commit 回 repo，每次重新下載都要再選一次）。
 4. TARGETS 選 **glance** → **General** → **Identity**：
@@ -209,13 +209,13 @@ SHA-256: `（貼上腳本印出的那串）`
 （選用）裝了 GitHub CLI 的話，第 5 步可以用一行指令完成：
 
 ```bash
-gh release create v1.0.0 build/release/Glance-Island.dmg build/release/Glance-Island.dmg.sha256 --repo alopex1105/Glance --title "Glance Island 1.0.0" --notes-file 說明.md --latest
+gh release create v1.0.0 build/release/Glance-Island.dmg build/release/Glance-Island.dmg.sha256 --repo alopex1105/Glance-Island --title "Glance Island 1.0.0" --notes-file 說明.md --latest
 ```
 
 ## 6. 發佈後檢查
 
 1. 用瀏覽器打開永久下載連結，應該會下載到這一版：
-   `https://github.com/alopex1105/Glance/releases/latest/download/Glance-Island.dmg`
+   `https://github.com/alopex1105/Glance-Island/releases/latest/download/Glance-Island.dmg`
 2. 用這個下載的檔案安裝一次。第一次打開時應該看到「Apple 已檢查此 App 是否含有惡意軟體」，按「打開」就能用，不會被擋。
 3. 比對校驗碼，要跟 Release 上寫的一樣：
 

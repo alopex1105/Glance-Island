@@ -14,7 +14,7 @@ import Observation
 @MainActor
 final class UpdaterController {
     /// This fork's repository on GitHub, as "owner/name". GitHub redirects the API if the repository is renamed.
-    static let repository = "alopex1105/Glance"
+    static let repository = "alopex1105/Glance-Island"
     static let releasesPageURL = URL(string: "https://github.com/\(repository)/releases/latest")!
     private static let latestReleaseAPIURL = URL(string: "https://api.github.com/repos/\(repository)/releases/latest")!
 
